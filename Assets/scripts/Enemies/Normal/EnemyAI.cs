@@ -9,7 +9,7 @@ public class EnemyAI : MonoBehaviour
 
     [Header("Serangan Melee")]
     public int attackDamage = 10;
-    public float attackCooldown = 1.2f;
+    public float attackCooldown = 1f;
     private float nextAttackTime = 0f;
 
     private Transform player;
@@ -52,22 +52,44 @@ public class EnemyAI : MonoBehaviour
         }
     }
 
+    // Dipanggil oleh RoomEnemyTrigger saat enemy di-spawn.
+    // Mengisi target DAN PlayerHealth sekaligus. Sebelumnya, kalau target diisi
+    // dari luar, playerHealth tidak pernah terisi sehingga tidak ada damage.
+    public void SetTarget(Transform target)
+    {
+        player = target;
+        playerHealth = target != null ? target.GetComponentInParent<PlayerHealth>() : null;
+    }
+
     void AttackPlayer()
     {
-        Debug.Log(gameObject.name + " menggigit Player!");
-        if (playerHealth != null)
+        // Cari PlayerHealth lagi kalau belum ada (misalnya ditambahkan belakangan).
+        if (playerHealth == null && player != null)
+            playerHealth = player.GetComponentInParent<PlayerHealth>();
+
+        if (playerHealth == null)
         {
-            playerHealth.TakeDamage(attackDamage);
+            Debug.LogWarning(gameObject.name + " tidak menemukan komponen PlayerHealth pada Player.");
+            return;
         }
+
+        Debug.Log(gameObject.name + " menggigit Player!");
+        playerHealth.TakeDamage(attackDamage);
     }
 
     void CariPlayer()
     {
         GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
-        if (playerObj != null)
+
+        // Cadangan kalau Player belum diberi tag "Player".
+        if (playerObj == null)
         {
-            player = playerObj.transform;
-            playerHealth = playerObj.GetComponent<PlayerHealth>();
+            PlayerMovement movement = FindAnyObjectByType<PlayerMovement>();
+            if (movement != null)
+                playerObj = movement.gameObject;
         }
+
+        if (playerObj != null)
+            SetTarget(playerObj.transform);
     }
 }
