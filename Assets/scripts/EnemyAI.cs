@@ -3,6 +3,9 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody))]
 public class EnemyAI : MonoBehaviour
 {
+    [Header("Target")]
+    public Transform player; // Diubah menjadi public agar bisa diakses Enemytrigger.cs
+
     [Header("Pergerakan")]
     public float moveSpeed = 4.5f;
     public float attackRange = 1.6f;
@@ -12,7 +15,6 @@ public class EnemyAI : MonoBehaviour
     public float attackCooldown = 1.2f;
     private float nextAttackTime = 0f;
 
-    private Transform player;
     private PlayerHealth playerHealth;
     private Rigidbody rb;
 
@@ -31,19 +33,23 @@ public class EnemyAI : MonoBehaviour
             return;
         }
 
+        // Pastikan komponen PlayerHealth ikut terambil meskipun 'player' diisi oleh Enemytrigger
+        if (playerHealth == null)
+        {
+            playerHealth = player.GetComponent<PlayerHealth>();
+        }
+
         Vector3 targetPos = new Vector3(player.position.x, transform.position.y, player.position.z);
         float distance = Vector3.Distance(transform.position, targetPos);
         transform.LookAt(targetPos);
 
         if (distance > attackRange)
         {
-            // Mengejar pemain
             Vector3 direction = (targetPos - transform.position).normalized;
             rb.MovePosition(transform.position + direction * moveSpeed * Time.fixedDeltaTime);
         }
         else
         {
-            // Berhenti dan menyerang melee
             if (Time.time >= nextAttackTime)
             {
                 AttackPlayer();
