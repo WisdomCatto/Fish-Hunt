@@ -756,10 +756,7 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 4293595912212538009, guid: b2d8ec28c35ed5b4d8d4ecacdecc9628, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 2145006340}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: b2d8ec28c35ed5b4d8d4ecacdecc9628, type: 3}
 --- !u!1001 &635621228
 PrefabInstance:
@@ -1838,25 +1835,6 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 4293595912212538009, guid: b2d8ec28c35ed5b4d8d4ecacdecc9628, type: 3}
   m_PrefabInstance: {fileID: 626448312}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &2145006340
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2145006339}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 094c7d78dfe34bc45a41cef6b0d47bd0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
-  maxHealth: 100
-  showHealth: 1
-  screenOffset: {x: 20, y: 15}
-  fontSize: 32
-  onDeath:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
