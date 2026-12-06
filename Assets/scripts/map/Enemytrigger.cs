@@ -1,6 +1,13 @@
 using System.Collections.Generic;
+using System.Reflection;
 using UnityEngine;
 
+/// <summary>
+/// Added to each generated room by RoomChainGenerator.
+/// The first time the player gets close to the room (inside it, or near one of
+/// its "Enemy spawn" markers), one enemy is spawned at every marker.
+/// Each room only triggers once.
+/// </summary>
 public class RoomEnemyTrigger : MonoBehaviour
 {
     private Transform player;
@@ -59,6 +66,9 @@ public class RoomEnemyTrigger : MonoBehaviour
         }
     }
 
+    // The player counts as inside once they are past the room's walls by
+    // enterMargin on the ground (X/Z). A negative margin triggers earlier.
+    // Height is ignored.
     private bool PlayerIsInside()
     {
         Vector3 p = player.position;
@@ -81,6 +91,7 @@ public class RoomEnemyTrigger : MonoBehaviour
     }
 
     // True if the player is within triggerDistance of any Enemy spawn marker
+    // on the ground (X/Z).
     private bool PlayerIsNearMarker()
     {
         if (triggerDistance <= 0f)
@@ -115,12 +126,13 @@ public class RoomEnemyTrigger : MonoBehaviour
                 continue;
 
             Vector3 position = marker.position + Vector3.up * spawnHeightOffset;
+
+            // Not parented to the room: the map is turned onto the ground, and
+            // a parented enemy would be turned with it.
             GameObject enemy = Instantiate(
                 prefab, position, Quaternion.identity, enemyContainer);
 
-            EnemyAI ai = enemy.GetComponentInChildren<EnemyAI>(true);
-            if (ai != null)
-                ai.player = player;
+            AssignPlayer(enemy);
 
             spawned++;
         }
@@ -132,6 +144,49 @@ public class RoomEnemyTrigger : MonoBehaviour
         }
     }
 
+    // Gives the enemy its chase target. EnemyAI.player may be public or private
+    // (it was made private in an update), so it is set through reflection,
+    // which works either way. EnemyAI may sit on the root or on a child.
+    private void AssignPlayer(GameObject enemy)
+    {
+        EnemyAI ai = enemy.GetComponentInChildren<EnemyAI>(true);
+        if (ai == null)
+        {
+            Debug.LogWarning("Spawned enemy '" + enemy.name +
+                "' has no EnemyAI component.", enemy);
+            return;
+        }
+
+        FieldInfo field = typeof(EnemyAI).GetField(
+            "player",
+            BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+
+        if (field == null)
+        {
+            if (verbose)
+                Debug.Log("EnemyAI has no 'player' field, so it is assumed to " +
+                    "find the player on its own.");
+            return;
+        }
+
+        if (field.FieldType == typeof(Transform))
+        {
+            field.SetValue(ai, player);
+        }
+        else if (field.FieldType == typeof(GameObject))
+        {
+            field.SetValue(ai, player.gameObject);
+        }
+        else if (typeof(Component).IsAssignableFrom(field.FieldType))
+        {
+            Component target = player.GetComponent(field.FieldType);
+            if (target != null)
+                field.SetValue(ai, target);
+        }
+    }
+
+    // Matches "Enemy spawn", "EnemySpawn", "enemy_spawn 2", ... (case, spaces
+    // and underscores ignored).
     private static bool IsEnemyMarker(string markerName)
     {
         string cleaned = markerName.Replace(" ", "").Replace("_", "");
