@@ -5,6 +5,7 @@ using UnityEngine.Events;
 /// Put this on the Player. Enemies call TakeDamage to hurt the player.
 /// The current HP is drawn in the top-left corner by this script itself.
 /// No Canvas or other UI object is needed.
+/// When health reaches 0 the game over scene is loaded.
 /// </summary>
 public class PlayerHealth : MonoBehaviour
 {
@@ -18,8 +19,15 @@ public class PlayerHealth : MonoBehaviour
 
     public int fontSize = 32;
 
+    [Header("Game Over")]
+    [Tooltip("Load the game over scene when the player dies.")]
+    public bool loadGameOverScene = true;
+
+    [Tooltip("Seconds to wait after dying before the game over scene loads.")]
+    public float gameOverDelay = 0.75f;
+
     [Header("Events")]
-    [Tooltip("Runs once when health reaches 0. Hook up a game over screen here.")]
+    [Tooltip("Runs once when health reaches 0 (before the game over scene loads).")]
     public UnityEvent onDeath;
 
     private int currentHealth;
@@ -37,7 +45,7 @@ public class PlayerHealth : MonoBehaviour
 
         // Two PlayerHealth components would each draw their own HP text on top
         // of each other, and enemies would only damage one of them.
-        int count = FindObjectsByType<PlayerHealth>(FindObjectsSortMode.None).Length;
+        int count = FindObjectsByType<PlayerHealth>(FindObjectsInactive.Exclude).Length;
         if (count > 1)
         {
             Debug.LogWarning("There are " + count + " PlayerHealth components in " +
@@ -70,7 +78,20 @@ public class PlayerHealth : MonoBehaviour
         if (movement != null)
             movement.enabled = false;
 
+        // Stop the player from attacking once dead.
+        PlayerCombat combat = GetComponent<PlayerCombat>();
+        if (combat != null)
+            combat.enabled = false;
+
         onDeath.Invoke();
+
+        if (loadGameOverScene)
+            Invoke(nameof(LoadGameOver), Mathf.Max(0f, gameOverDelay));
+    }
+
+    private void LoadGameOver()
+    {
+        RunStats.TriggerGameOver();
     }
 
     // Draws the HP in the top-left corner (no Canvas needed).

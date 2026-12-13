@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb307038165f5684e9f065773a9102ae, type: 3}
+  m_Name: Speargun
+  m_EditorClassIdentifier: Assembly-CSharp::RangedWeaponData
+  itemName: Spear gun
+  icon: {fileID: 0}
+  description: It shoots spear
+  damage: 30
+  attackSpeed: 2
+  pierceCount: 0
+  weaponPrefab: {fileID: 2177384944830917998, guid: 81270ae73229980488b16b609b402b4f, type: 3}
+  projectilePrefab: {fileID: 4522652280954909425, guid: a088e4df87aa75f40ab8b40e8f991fdd, type: 3}
+  projectileSpeed: 15
+  range: 12

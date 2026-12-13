@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e1ffce7a52978974ab594690b8327d46, type: 3}
+  m_Name: Fishing Spear
+  m_EditorClassIdentifier: Assembly-CSharp::MeleeWeaponData
+  itemName: Fishing Spear
+  icon: {fileID: 0}
+  description: Spear for fishing
+  damage: 25
+  attackSpeed: 2
+  weaponPrefab: {fileID: 8999919733524929006, guid: a534e1006f605f9458285e8f961b09ac, type: 3}

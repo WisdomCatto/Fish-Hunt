@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Reflection;
 using UnityEngine;
 
 /// <summary>
@@ -134,6 +133,10 @@ public class RoomEnemyTrigger : MonoBehaviour
 
             AssignPlayer(enemy);
 
+            // Click this line in the Console to highlight the enemy.
+            if (verbose)
+                Debug.Log("Spawned " + enemy.name + " at " + position + ".", enemy);
+
             spawned++;
         }
 
@@ -144,9 +147,9 @@ public class RoomEnemyTrigger : MonoBehaviour
         }
     }
 
-    // Gives the enemy its chase target. EnemyAI.player may be public or private
-    // (it was made private in an update), so it is set through reflection,
-    // which works either way. EnemyAI may sit on the root or on a child.
+    // Gives the enemy its chase target (and, through EnemyAI.SetTarget, the
+    // player's PlayerHealth, which it needs to deal damage).
+    // EnemyAI may sit on the root or on a child.
     private void AssignPlayer(GameObject enemy)
     {
         EnemyAI ai = enemy.GetComponentInChildren<EnemyAI>(true);
@@ -157,32 +160,7 @@ public class RoomEnemyTrigger : MonoBehaviour
             return;
         }
 
-        FieldInfo field = typeof(EnemyAI).GetField(
-            "player",
-            BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-
-        if (field == null)
-        {
-            if (verbose)
-                Debug.Log("EnemyAI has no 'player' field, so it is assumed to " +
-                    "find the player on its own.");
-            return;
-        }
-
-        if (field.FieldType == typeof(Transform))
-        {
-            field.SetValue(ai, player);
-        }
-        else if (field.FieldType == typeof(GameObject))
-        {
-            field.SetValue(ai, player.gameObject);
-        }
-        else if (typeof(Component).IsAssignableFrom(field.FieldType))
-        {
-            Component target = player.GetComponent(field.FieldType);
-            if (target != null)
-                field.SetValue(ai, target);
-        }
+        ai.SetTarget(player);
     }
 
     // Matches "Enemy spawn", "EnemySpawn", "enemy_spawn 2", ... (case, spaces
