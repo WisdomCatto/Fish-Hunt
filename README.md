@@ -1,10 +1,10 @@
 ## CHANGE LOG:
 V.0.0.2:
--Fix angler fish
--Pause menu, gameover menu
--weapons!!!
--Objective of descending the floors
--still no boss yet
+- Fix angler fish
+- Pause menu, gameover menu
+- weapons!!!
+- Objective of descending the floors
+- still no boss yet
 
 V.0.0.1:
 - Added boat scene :
